@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>家庭小小理財家</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 圓體字型，適合兒童閱讀 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FFF9F5;
+      color: #4A3F35;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* 自訂童趣卡片陰影與按鈕按壓效果 */
+    .cute-card {
+      box-shadow: 0 8px 20px -4px rgba(244, 162, 97, 0.15), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cute-btn {
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .cute-btn:active {
+      transform: scale(0.96);
+    }
+    /* 隱藏捲軸但保留捲動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col max-w-lg mx-auto bg-[#FFF9F5] relative pb-24">
+
+  <!-- 全域自訂提示框 (取代 alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- 自訂確認對話框 (取代 confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border-2 border-amber-200 animate-fade-in">
+      <div class="text-4xl text-center mb-3" id="confirm-icon">🤔</div>
+      <h3 class="text-xl font-bold text-center text-gray-800 mb-2" id="confirm-title">確定要執行嗎？</h3>
+      <p class="text-sm text-gray-600 text-center mb-6 leading-relaxed" id="confirm-msg">此操作將會更新帳本資料。</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="confirm-cancel-btn" class="cute-btn py-3.5 rounded-2xl bg-gray-100 text-gray-700 font-bold text-base">取消</button>
+        <button id="confirm-ok-btn" class="cute-btn py-3.5 rounded-2xl bg-rose-500 text-white font-bold text-base shadow-md">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頂部導覽列 -->
+  <header id="app-header" class="sticky top-0 z-30 bg-[#FFF9F5]/90 backdrop-blur-md px-4 py-3 flex items-center justify-between border-b border-amber-100">
+    <div class="flex items-center gap-2">
+      <button id="btn-back-home" onclick="navigateTo('select-user')" class="hidden cute-btn p-2.5 rounded-2xl bg-amber-100 text-amber-800 font-bold text-sm flex items-center gap-1">
+        <span>🏠</span><span>切換</span>
+      </button>
+      <h1 id="header-title" class="text-xl font-black text-amber-900 tracking-wide">🐷 家庭小小理財家</h1>
+    </div>
+    <button onclick="openPinModal()" class="cute-btn px-3.5 py-2 rounded-2xl bg-slate-800 text-white text-sm font-bold flex items-center gap-1.5 shadow-sm">
+      <span>🔐</span><span>爸爸管理</span>
+    </button>
+  </header>
+
+  <!-- ==================== 頁面 1：選擇使用者 ==================== -->
+  <main id="view-select-user" class="flex-1 p-5 flex flex-col justify-center">
+    <div class="text-center mb-8">
+      <div class="inline-block p-4 rounded-full bg-amber-100 text-5xl mb-3 shadow-inner">🏦</div>
+      <h2 class="text-2xl font-black text-amber-950 mb-2">今天是誰要記帳呢？</h2>
+      <p class="text-sm text-amber-700/80">點選自己的頭像，看看存了多少錢吧！</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 mb-8">
+      <!-- 星策卡片 -->
+      <button onclick="selectChild('C01')" class="cute-card cute-btn bg-gradient-to-r from-sky-100 to-blue-100 border-2 border-sky-300 rounded-3xl p-6 flex items-center justify-between text-left">
+        <div class="flex items-center gap-4">
+          <div id="select-avatar-C01" class="w-20 h-20 rounded-full bg-white flex items-center justify-center text-5xl shadow-sm border-2 border-sky-200 overflow-hidden shrink-0">🐻</div>
+          <div>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-sky-500 text-white text-xs font-bold mb-1">哥哥帳戶</span>
+            <h3 class="text-3xl font-black text-sky-950">星策</h3>
+            <p class="text-xs text-sky-700 mt-1">點擊進入專屬小金庫 👉</p>
+          </div>
+        </div>
+      </button>
+
+      <!-- 昀希卡片 -->
+      <button onclick="selectChild('C02')" class="cute-card cute-btn bg-gradient-to-r from-pink-100 to-rose-100 border-2 border-pink-300 rounded-3xl p-6 flex items-center justify-between text-left">
+        <div class="flex items-center gap-4">
+          <div id="select-avatar-C02" class="w-20 h-20 rounded-full bg-white flex items-center justify-center text-5xl shadow-sm border-2 border-pink-200 overflow-hidden shrink-0">🐰</div>
+          <div>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-pink-500 text-white text-xs font-bold mb-1">妹妹帳戶</span>
+            <h3 class="text-3xl font-black text-pink-950">昀希</h3>
+            <p class="text-xs text-pink-700 mt-1">點擊進入專屬小金庫 👉</p>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center text-xs text-amber-800">
+      💡 提示：所有資料自動儲存在本機瀏覽器中。建議爸爸定期至「爸爸管理」匯出 JSON 備份檔喔！
+    </div>
+  </main>
+
+  <!-- ==================== 頁面 2：個人帳務首頁 ==================== -->
+  <main id="view-child-dashboard" class="hidden flex-1 p-4 space-y-5">
+    <!-- 孩子歡迎橫幅 -->
+    <div id="child-banner" class="rounded-3xl p-5 flex items-center justify-between border-2">
+      <div class="flex items-center gap-3.5">
+        <button onclick="openAvatarModal(currentChildId)" title="點擊更換頭像" class="relative group cursor-pointer shrink-0">
+          <div id="dash-avatar" class="w-16 h-16 rounded-full bg-white flex items-center justify-center text-4xl shadow-sm overflow-hidden border-2 border-white">🐻</div>
+          <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-amber-500 text-white text-xs flex items-center justify-center shadow-md border border-white">📷</span>
+        </button>
+        <div>
+          <p class="text-xs font-bold opacity-75">歡迎回來！(點頭像可更換)</p>
+          <h2 id="dash-name" class="text-2xl font-black">星策的小金庫</h2>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-bold opacity-75">總資產</p>
+        <p id="dash-total-wealth" class="text-2xl font-black">$0</p>
+      </div>
+    </div>
+
+    <!-- 雙帳戶大卡片 -->
+    <div class="grid grid-cols-2 gap-3.5">
+      <!-- 零用錢卡片 -->
+      <div onclick="navigateTo('pocket')" class="cute-card cute-btn bg-white border-2 border-amber-200 rounded-3xl p-4 flex flex-col justify-between cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-2xl">👛</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">零用錢</span>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 mb-0.5">目前餘額</p>
+          <p id="dash-pocket-bal" class="text-2xl font-black text-amber-600">$0</p>
+        </div>
+        <div class="mt-3 pt-2 border-t border-amber-100 text-xs font-bold text-amber-700 flex items-center justify-between">
+          <span>記收支</span><span>➔</span>
+        </div>
+      </div>
+
+      <!-- 爸爸銀行卡片 -->
+      <div onclick="navigateTo('bank')" class="cute-card cute-btn bg-white border-2 border-emerald-200 rounded-3xl p-4 flex flex-col justify-between cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-2xl">🏦</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">爸爸銀行</span>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 mb-0.5">存款餘額</p>
+          <p id="dash-bank-bal" class="text-2xl font-black text-emerald-600">$0</p>
+        </div>
+        <div class="mt-3 pt-2 border-t border-emerald-100 text-xs font-bold text-emerald-700 flex items-center justify-between">
+          <span>存提與利息</span><span>➔</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 快捷轉帳按鈕 -->
+    <button onclick="openTransferModal()" class="cute-card cute-btn w-full py-4 rounded-3xl bg-gradient-to-r from-amber-400 to-orange-400 text-white font-black text-lg flex items-center justify-center gap-2 shadow-md">
+      <span>🔄</span><span>零用錢 ↔ 爸爸銀行 互相轉帳</span>
+    </button>
+
+    <!-- 累計數據摘要 -->
+    <div class="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm grid grid-cols-3 gap-2 text-center">
+      <div class="p-2 rounded-2xl bg-sky-50">
+        <p class="text-xs text-sky-700 font-bold mb-1">銀行累計存款</p>
+        <p id="dash-stat-deposit" class="text-base font-black text-sky-900">$0</p>
+      </div>
+      <div class="p-2 rounded-2xl bg-rose-50">
+        <p class="text-xs text-rose-700 font-bold mb-1">銀行累計提款</p>
+        <p id="dash-stat-withdraw" class="text-base font-black text-rose-900">$0</p>
+      </div>
+      <div class="p-2 rounded-2xl bg-emerald-50">
+        <p class="text-xs text-emerald-700 font-bold mb-1">累計賺到利息</p>
+        <p id="dash-stat-interest" class="text-base font-black text-emerald-900">$0</p>
+      </div>
+    </div>
+
+    <!-- 最近交易紀錄 -->
+    <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-black text-gray-800">📜 最近 5 筆紀錄</h3>
+        <button onclick="navigateTo('pocket')" class="text-xs font-bold text-amber-600">查看全部</button>
+      </div>
+      <div id="dash-recent-list" class="space-y-2.5">
+        <!-- 動態渲染 -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 頁面 3：零用錢帳簿 ==================== -->
+  <main id="view-pocket" class="hidden flex-1 p-4 space-y-4">
+    <!-- 頂部餘額與分類統計 -->
+    <div class="bg-gradient-to-br from-amber-400 to-orange-400 rounded-3xl p-5 text-white shadow-md">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <p class="text-xs font-bold text-amber-100">👛 零用錢目前餘額</p>
+          <h2 id="pocket-balance-display" class="text-4xl font-black mt-1">$0</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">日常收支</span>
+      </div>
+      <!-- 必要 vs 想要 統計條 -->
+      <div class="bg-white/15 rounded-2xl p-3 backdrop-blur-xs">
+        <div class="flex justify-between text-xs font-bold mb-1.5">
+          <span>🛡️ 必要支出: <span id="stat-need-amt">$0</span></span>
+          <span>🧸 想要支出: <span id="stat-want-amt">$0</span></span>
+        </div>
+        <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden flex">
+          <div id="bar-need" class="bg-emerald-300 h-full transition-all duration-300" style="width: 50%"></div>
+          <div id="bar-want" class="bg-pink-300 h-full transition-all duration-300" style="width: 50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新增收入 / 支出大按鈕 -->
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="openTxModal('pocket', 'income')" class="cute-btn py-3.5 rounded-2xl bg-emerald-500 text-white font-black text-base shadow-sm flex items-center justify-center gap-1.5">
+        <span>➕</span><span>記一筆收入</span>
+      </button>
+      <button onclick="openTxModal('pocket', 'expense')" class="cute-btn py-3.5 rounded-2xl bg-rose-500 text-white font-black text-base shadow-sm flex items-center justify-center gap-1.5">
+        <span>➖</span><span>記一筆支出</span>
+      </button>
+    </div>
+
+    <!-- 篩選器 -->
+    <div class="bg-white rounded-2xl p-3 border border-amber-100 flex flex-wrap gap-2 items-center justify-between">
+      <div class="flex gap-1.5">
+        <button onclick="setPocketFilter('ALL')" id="filter-pocket-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white">全部</button>
+        <button onclick="setPocketFilter('必要')" id="filter-pocket-必要" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-600">🛡️ 必要</button>
+        <button onclick="setPocketFilter('想要')" id="filter-pocket-想要" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-600">🧸 想要</button>
+      </div>
+      <input type="month" id="filter-pocket-month" onchange="renderPocketPage()" class="text-xs font-bold bg-amber-50 text-amber-900 rounded-xl px-2.5 py-1.5 border border-amber-200 outline-none">
+    </div>
+
+    <!-- 交易明細列表 -->
+    <div id="pocket-tx-list" class="space-y-2.5">
+      <!-- 動態渲染 -->
+    </div>
+  </main>
+
+  <!-- ==================== 頁面 4：爸爸銀行 ==================== -->
+  <main id="view-bank" class="hidden flex-1 p-4 space-y-4">
+    <!-- 銀行餘額卡 -->
+    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-5 text-white shadow-md">
+      <div class="flex justify-between items-start mb-3">
+        <div>
+          <p class="text-xs font-bold text-emerald-100">🏦 爸爸銀行總存款</p>
+          <h2 id="bank-balance-display" class="text-4xl font-black mt-1">$0</h2>
+        </div>
+        <div class="text-right">
+          <span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-xs font-bold">月利率 1% 複利</span>
+          <p class="text-xs text-emerald-100 mt-1">累計利息: <span id="bank-total-interest" class="font-bold">$0</span></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <button onclick="openTxModal('bank', 'deposit')" class="cute-btn py-3 rounded-2xl bg-white text-emerald-700 font-black text-sm shadow-sm flex items-center justify-center gap-1">
+          <span>💰</span><span>直接存款</span>
+        </button>
+        <button onclick="openTxModal('bank', 'withdraw')" class="cute-btn py-3 rounded-2xl bg-emerald-800/60 text-white border border-emerald-300/40 font-black text-sm flex items-center justify-center gap-1">
+          <span>💸</span><span>直接提款</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 爸爸專屬：每月計息結算區 -->
+    <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-black text-amber-900 flex items-center gap-1.5">
+          <span>✨</span><span>每月利息結算 (爸爸操作)</span>
+        </h3>
+        <button onclick="openInterestModal()" class="cute-btn px-3.5 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-black shadow-sm">
+          + 結算 / 補登利息
+        </button>
+      </div>
+      <p class="text-xs text-amber-800/80 leading-relaxed">
+        每月可結算一次 1% 利息（自動滾入本金複利）。若修改過歷史存款，系統會自動重新計算所有受影響的月份利息！
+      </p>
+    </div>
+
+    <!-- 切換分頁：銀行流水帳 vs 利息歷史明細 -->
+    <div class="grid grid-cols-2 bg-gray-200/70 p-1 rounded-2xl">
+      <button id="tab-bank-tx" onclick="switchBankTab('tx')" class="py-2 rounded-xl text-xs font-black bg-white text-gray-800 shadow-xs">🏦 存提款紀錄</button>
+      <button id="tab-bank-int" onclick="switchBankTab('int')" class="py-2 rounded-xl text-xs font-black text-gray-600">📈 利息結算歷史</button>
+    </div>
+
+    <!-- 銀行交易紀錄列表 -->
+    <div id="bank-tx-list" class="space-y-2.5"></div>
+
+    <!-- 利息歷史明細列表 -->
+    <div id="bank-interest-list" class="hidden space-y-2.5"></div>
+  </main>
+
+  <!-- ==================== 頁面 5：爸爸管理後台 ==================== -->
+  <main id="view-admin" class="hidden flex-1 p-4 space-y-5">
+    <div class="bg-slate-800 text-white rounded-3xl p-5 shadow-md">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-xs text-slate-400 font-bold">PARENT DASHBOARD</span>
+          <h2 class="text-xl font-black">🛠️ 爸爸總管理後台</h2>
+        </div>
+        <button onclick="navigateTo('select-user')" class="px-3 py-1.5 rounded-xl bg-slate-700 text-xs font-bold">離開後台</button>
+      </div>
+
+      <!-- 兩個孩子資產總覽對照 -->
+      <div class="grid grid-cols-2 gap-3" id="admin-children-summary">
+        <!-- 動態生成 -->
+      </div>
+    </div>
+
+    <!-- 初始餘額與日期設定 -->
+    <div class="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm space-y-4">
+      <h3 class="text-base font-black text-gray-800 flex items-center gap-1.5">
+        <span>⚙️</span><span>設定帳戶初始餘額與生效日</span>
+      </h3>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">選擇要設定的帳戶</label>
+          <select id="admin-init-account" onchange="loadAccountInitForm()" class="w-full p-3 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-sm">
+            <option value="ACC_01_POCKET">🐻 星策 - 零用錢</option>
+            <option value="ACC_01_BANK">🐻 星策 - 爸爸銀行</option>
+            <option value="ACC_02_POCKET">🐰 昀希 - 零用錢</option>
+            <option value="ACC_02_BANK">🐰 昀希 - 爸爸銀行</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">初始金額 ($)</label>
+            <input type="number" id="admin-init-amount" step="1" class="w-full p-3 rounded-2xl bg-gray-50 border border-gray-200 font-black text-base">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">生效日期</label>
+            <input type="date" id="admin-init-date" class="w-full p-3 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-sm">
+          </div>
+        </div>
+        <button onclick="saveInitialBalance()" class="cute-btn w-full py-3 rounded-2xl bg-slate-800 text-white font-bold text-sm">
+          儲存初始設定並重算利息
+        </button>
+      </div>
+    </div>
+
+    <!-- 資料匯出與備份還原 -->
+    <div class="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm space-y-3">
+      <h3 class="text-base font-black text-gray-800 flex items-center gap-1.5">
+        <span>💾</span><span>雲端試算表匯出與完整備份</span>
+      </h3>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="exportCSV()" class="cute-btn py-3 px-2 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs flex flex-col items-center gap-1">
+          <span class="text-xl">📊</span><span>匯出 CSV (試算表)</span>
+        </button>
+        <button onclick="exportJSON()" class="cute-btn py-3 px-2 rounded-2xl bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs flex flex-col items-center gap-1">
+          <span class="text-xl">📦</span><span>下載 JSON 完整備份</span>
+        </button>
+      </div>
+      <div class="pt-2">
+        <label class="cute-btn w-full py-3 rounded-2xl bg-amber-50 text-amber-900 border border-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>📥</span><span>從 JSON 備份檔還原資料</span>
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+        </label>
+      </div>
+      <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+        <span class="text-xs font-bold text-gray-500">修改家長 PIN 碼 (目前: <span id="display-current-pin">0000</span>)</span>
+        <button onclick="changeParentPin()" class="text-xs font-bold text-rose-600 underline">變更密碼</button>
+      </div>
+    </div>
+
+    <!-- 操作異動稽核紀錄 (Audit Logs) -->
+    <div class="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-gray-800">🕵️ 重要修改與刪除稽核紀錄</h3>
+        <span class="text-xs text-gray-400">防竄改留痕</span>
+      </div>
+      <div id="admin-audit-list" class="space-y-2 max-h-72 overflow-y-auto">
+        <!-- 動態生成 -->
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部導覽列 (進入孩子頁面時顯示) -->
+  <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-lg bg-white/95 backdrop-blur-md border-t border-amber-100 px-4 py-2 z-30 grid grid-cols-3 gap-2 shadow-lg">
+    <button onclick="navigateTo('child-dashboard')" id="nav-btn-dash" class="py-2 rounded-2xl flex flex-col items-center justify-center text-amber-600 font-black text-xs">
+      <span class="text-xl mb-0.5">🏠</span><span>總覽首頁</span>
+    </button>
+    <button onclick="navigateTo('pocket')" id="nav-btn-pocket" class="py-2 rounded-2xl flex flex-col items-center justify-center text-gray-400 font-bold text-xs">
+      <span class="text-xl mb-0.5">👛</span><span>零用錢簿</span>
+    </button>
+    <button onclick="navigateTo('bank')" id="nav-btn-bank" class="py-2 rounded-2xl flex flex-col items-center justify-center text-gray-400 font-bold text-xs">
+      <span class="text-xl mb-0.5">🏦</span><span>爸爸銀行</span>
+    </button>
+  </nav>
+
+  <!-- ==================== 彈窗 1：新增 / 修改交易 ==================== -->
+  <div id="tx-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 id="tx-modal-title" class="text-xl font-black text-gray-800">新增交易</h3>
+        <button onclick="closeModal('tx-modal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="tx-edit-id">
+      <input type="hidden" id="tx-account-type">
+      <input type="hidden" id="tx-direction">
+
+      <div>
+        <label class="block text-xs font-bold text-gray-500 mb-1">金額 ($)</label>
+        <input type="number" id="tx-amount" inputmode="decimal" placeholder="請輸入金額" class="w-full p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 text-2xl font-black text-gray-800 focus:border-amber-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-500 mb-1">日期</label>
+        <input type="date" id="tx-date" class="w-full p-3.5 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-gray-800">
+      </div>
+
+      <!-- 必要 / 想要分類 (僅零用錢支出顯示) -->
+      <div id="tx-category-group" class="hidden">
+        <label class="block text-xs font-bold text-gray-500 mb-1.5">這筆花費屬於哪一種？</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer">
+            <input type="radio" name="tx-category" value="必要" class="peer hidden" checked>
+            <div class="p-3.5 rounded-2xl border-2 border-gray-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center font-black text-sm">
+              🛡️ 必要 (生活學習)
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="tx-category" value="想要" class="peer hidden">
+            <div class="p-3.5 rounded-2xl border-2 border-gray-200 peer-checked:border-pink-500 peer-checked:bg-pink-50 text-center font-black text-sm">
+              🧸 想要 (玩具零食)
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-500 mb-1" id="tx-note-label">項目與備註</label>
+        <input type="text" id="tx-note" placeholder="例如：買鉛筆、做家事獎勵..." class="w-full p-3.5 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-gray-800">
+      </div>
+
+      <button onclick="saveTransaction()" class="cute-btn w-full py-4 rounded-2xl bg-amber-500 text-white font-black text-lg shadow-md mt-2">
+        確認儲存
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：雙帳戶互相轉帳 ==================== -->
+  <div id="transfer-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 class="text-xl font-black text-gray-800">🔄 帳戶互相轉帳</h3>
+        <button onclick="closeModal('transfer-modal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-500 mb-1.5">選擇轉帳方向</label>
+        <div class="grid grid-cols-1 gap-2.5">
+          <label class="cursor-pointer">
+            <input type="radio" name="transfer-dir" value="POCKET_TO_BANK" class="peer hidden" checked onchange="updateTransferHint()">
+            <div class="p-3.5 rounded-2xl border-2 border-gray-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 flex items-center justify-between font-black text-sm">
+              <span>👛 零用錢 ➔ 存入 🏦 爸爸銀行</span>
+              <span class="text-xs text-emerald-600">開始賺利息！</span>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="transfer-dir" value="BANK_TO_POCKET" class="peer hidden" onchange="updateTransferHint()">
+            <div class="p-3.5 rounded-2xl border-2 border-gray-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 flex items-center justify-between font-black text-sm">
+              <span>🏦 爸爸銀行 ➔ 提領到 👛 零用錢</span>
+              <span class="text-xs text-amber-600">領出來花用</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 rounded-2xl p-3 text-xs font-bold text-gray-600 flex justify-between">
+        <span>目前可轉出餘額：</span>
+        <span id="transfer-available-bal" class="text-emerald-600 font-black">$0</span>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-500 mb-1">轉帳金額 ($)</label>
+        <input type="number" id="transfer-amount" inputmode="decimal" placeholder="輸入金額" class="w-full p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 text-2xl font-black text-gray-800 outline-none">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">轉帳日期</label>
+          <input type="date" id="transfer-date" class="w-full p-3 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">備註說明</label>
+          <input type="text" id="transfer-note" placeholder="例如：存起來" class="w-full p-3 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-sm">
+        </div>
+      </div>
+
+      <button onclick="executeTransfer()" class="cute-btn w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-lg shadow-md">
+        確認同步轉帳
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：爸爸銀行每月利息結算 ==================== -->
+  <div id="interest-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 class="text-xl font-black text-gray-800">✨ 爸爸銀行每月計息結算</h3>
+        <button onclick="closeModal('interest-modal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">結算歸屬月份</label>
+          <input type="month" id="int-billing-month" onchange="previewInterestCalc()" class="w-full p-3 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">實際結算日期</label>
+          <input type="date" id="int-settlement-date" onchange="previewInterestCalc()" class="w-full p-3 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-sm">
+        </div>
+      </div>
+
+      <!-- 即時試算預覽框 -->
+      <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 space-y-2">
+        <div class="flex justify-between text-xs font-bold text-emerald-800">
+          <span>結算日當下銀行本金：</span>
+          <span id="int-preview-principal" class="font-black text-base">$0</span>
+        </div>
+        <div class="flex justify-between text-xs font-bold text-emerald-800">
+          <span>固定月利率 (年利率12%)：</span>
+          <span>1.00%</span>
+        </div>
+        <div class="border-t border-emerald-200 pt-2 flex justify-between items-center">
+          <span class="text-sm font-black text-emerald-950">本次可獲得利息：</span>
+          <span id="int-preview-amount" class="text-2xl font-black text-emerald-600">$0</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-gray-500 leading-relaxed">
+        * 每個月份僅能結算一次。若補登過去月份，系統會自動依時間順序重新計算後續所有月份的複利！
+      </p>
+
+      <button onclick="executeInterestSettlement()" class="cute-btn w-full py-4 rounded-2xl bg-emerald-600 text-white font-black text-lg shadow-md">
+        確認發放利息並存入銀行
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 4：家長 PIN 碼驗證 ==================== -->
+  <div id="pin-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-xs text-center space-y-4 shadow-2xl">
+      <div class="text-4xl">🔐</div>
+      <h3 class="text-lg font-black text-gray-800">請輸入家長管理 PIN 碼</h3>
+      <p class="text-xs text-gray-500">預設密碼為 0000</p>
+      <input type="password" id="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full p-3.5 text-center text-3xl tracking-[0.5em] font-black rounded-2xl bg-gray-100 border-2 border-gray-200 focus:border-slate-800 outline-none">
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button onclick="closeModal('pin-modal')" class="py-3 rounded-2xl bg-gray-100 font-bold text-gray-600 text-sm">取消</button>
+        <button onclick="verifyPin()" class="py-3 rounded-2xl bg-slate-800 font-bold text-white text-sm">進入後台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 5：更換孩子頭像 ==================== -->
+  <div id="avatar-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 id="avatar-modal-title" class="text-xl font-black text-gray-800">🎨 更換專屬頭像</h3>
+        <button onclick="closeModal('avatar-modal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="avatar-target-child">
+
+      <!-- 方式一：從手機相簿上傳照片 -->
+      <div>
+        <label class="block text-xs font-bold text-gray-500 mb-2">方式 1：從手機相簿選一張帥氣/可愛照片</label>
+        <label class="cute-btn w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-black text-base flex items-center justify-center gap-2 shadow-md cursor-pointer">
+          <span class="text-xl">📸</span><span>選擇手機相簿照片</span>
+          <input type="file" accept="image/*" onchange="handleAvatarPhotoUpload(event)" class="hidden">
+        </label>
+      </div>
+
+      <!-- 方式二：挑選可愛動物貼圖 -->
+      <div>
+        <label class="block text-xs font-bold text-gray-500 mb-2">方式 2：或點選可愛動物角色</label>
+        <div class="grid grid-cols-5 gap-2.5 text-3xl">
+          <button onclick="selectEmojiAvatar('🐻')" class="cute-btn aspect-square rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">🐻</button>
+          <button onclick="selectEmojiAvatar('🐰')" class="cute-btn aspect-square rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center">🐰</button>
+          <button onclick="selectEmojiAvatar('🐶')" class="cute-btn aspect-square rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center">🐶</button>
+          <button onclick="selectEmojiAvatar('🐱')" class="cute-btn aspect-square rounded-2xl bg-yellow-50 border border-yellow-200 flex items-center justify-center">🐱</button>
+          <button onclick="selectEmojiAvatar('🦁')" class="cute-btn aspect-square rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">🦁</button>
+          <button onclick="selectEmojiAvatar('🐼')" class="cute-btn aspect-square rounded-2xl bg-gray-50 border border-gray-200 flex items-center justify-center">🐼</button>
+          <button onclick="selectEmojiAvatar('🐨')" class="cute-btn aspect-square rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center">🐨</button>
+          <button onclick="selectEmojiAvatar('🦊')" class="cute-btn aspect-square rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center">🦊</button>
+          <button onclick="selectEmojiAvatar('🦖')" class="cute-btn aspect-square rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">🦖</button>
+          <button onclick="selectEmojiAvatar('🦄')" class="cute-btn aspect-square rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center">🦄</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. 核心資料庫狀態與預設結構 ====================
+    const STORAGE_KEY = 'FAMILY_KIDS_FINANCE_V1';
+
+    const DEFAULT_DB = {
+      parentPin: '0000',
+      children: {
+        C01: { id: 'C01', name: '星策', avatar: '🐻', theme: 'sky' },
+        C02: { id: 'C02', name: '昀希', avatar: '🐰', theme: 'pink' }
+      },
+      accounts: {
+        ACC_01_POCKET: { id: 'ACC_01_POCKET', childId: 'C01', type: 'pocket', initialBalance: 0, initialDate: '2026-01-01' },
+        ACC_01_BANK:   { id: 'ACC_01_BANK',   childId: 'C01', type: 'bank',   initialBalance: 0, initialDate: '2026-01-01' },
+        ACC_02_POCKET: { id: 'ACC_02_POCKET', childId: 'C02', type: 'pocket', initialBalance: 0, initialDate: '2026-01-01' },
+        ACC_02_BANK:   { id: 'ACC_02_BANK',   childId: 'C02', type: 'bank',   initialBalance: 0, initialDate: '2026-01-01' }
+      },
+      // 所有交易流水帳 (正數代表增加，負數代表減少)
+      transactions: [],
+      // 爸爸銀行每月計息事件紀錄
+      interestLogs: [],
+      // 重要異動稽核紀錄
+      auditLogs: []
+    };
+
+    let db = loadDB();
+    let currentChildId = null;
+    let currentView = 'select-user';
+    let pocketCategoryFilter = 'ALL';
+    let bankTab = 'tx';
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DB));
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error('讀取資料失敗', e);
+        return JSON.parse(JSON.stringify(DEFAULT_DB));
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        showToast('儲存空間已滿或發生錯誤，請立即匯出 JSON 備份！', 'error');
+      }
+    }
+
+    // ==================== 2. 工具函式與提示元件 ====================
+    function generateId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      return now.toISOString().split('T')[0];
+    }
+
+    function getCurrentMonthStr() {
+      return getTodayStr().substring(0, 7);
+    }
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      return '$' + n.toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function roundMoney(num) {
+      return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : (type === 'info' ? 'bg-slate-800' : 'bg-emerald-600');
+      toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-lg text-sm font-bold text-center transition-all duration-300 transform translate-y-0 opacity-100`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function customConfirm(title, msg, icon = '🤔') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = msg;
+        document.getElementById('confirm-icon').textContent = icon;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          document.getElementById('confirm-ok-btn').onclick = null;
+          document.getElementById('confirm-cancel-btn').onclick = null;
+          resolve(result);
+        };
+
+        document.getElementById('confirm-ok-btn').onclick = () => cleanup(true);
+        document.getElementById('confirm-cancel-btn').onclick = () => cleanup(false);
+      });
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function addAuditLog(actionType, targetId, beforeText, afterText) {
+      db.auditLogs.unshift({
+        id: generateId('LOG'),
+        timestamp: new Date().toLocaleString('zh-TW', { hour12: false }),
+        actionType,
+        targetId,
+        beforeText,
+        afterText
+      });
+      if (db.auditLogs.length > 200) db.auditLogs.pop();
+    }
+
+    // ==================== 3. 核心帳務計算與「歷史利息連動重算引擎」 ====================
+
+    function getAccountId(childId, type) {
+      return `${childId === 'C01' ? 'ACC_01' : 'ACC_02'}_${type === 'pocket' ? 'POCKET' : 'BANK'}`;
+    }
+
+    function getAccountBalance(accountId) {
+      const acc = db.accounts[accountId];
+      if (!acc) return 0;
+      const txSum = db.transactions
+        .filter(t => t.accountId === accountId)
+        .reduce((sum, t) => sum + Number(t.amount), 0);
+      return roundMoney(Number(acc.initialBalance) + txSum);
+    }
+
+    function calculateBankPrincipalAtDate(childId, settlementDate, currentBillingMonth) {
+      const bankAccId = getAccountId(childId, 'bank');
+      const acc = db.accounts[bankAccId];
+      let principal = Number(acc.initialBalance) || 0;
+
+      const normalTxs = db.transactions.filter(t =>
+        t.accountId === bankAccId &&
+        t.txType !== 'interest' &&
+        t.txDate <= settlementDate
+      );
+      for (const t of normalTxs) {
+        principal += Number(t.amount);
+      }
+
+      const priorInterests = db.interestLogs.filter(log =>
+        log.childId === childId &&
+        log.billingMonth < currentBillingMonth
+      );
+      for (const pLog of priorInterests) {
+        principal += Number(pLog.interestAmount);
+      }
+
+      return Math.max(0, roundMoney(principal));
+    }
+
+    function recalculateAllInterestForChild(childId, triggerReason = '') {
+      const logs = db.interestLogs
+        .filter(l => l.childId === childId)
+        .sort((a, b) => a.billingMonth.localeCompare(b.billingMonth));
+
+      let hasAnyChange = false;
+      let changeDetails = [];
+
+      for (const log of logs) {
+        const oldInterest = Number(log.interestAmount);
+        const newPrincipal = calculateBankPrincipalAtDate(childId, log.settlementDate, log.billingMonth);
+        const newInterest = roundMoney(newPrincipal * Number(log.rate));
+
+        if (oldInterest !== newInterest || Number(log.principalSnapshot) !== newPrincipal) {
+          hasAnyChange = true;
+          changeDetails.push(`${log.billingMonth}月利息: $${oldInterest} ➔ $${newInterest}`);
+          log.principalSnapshot = newPrincipal;
+          log.interestAmount = newInterest;
+
+          const linkedTx = db.transactions.find(t => t.linkedInterestId === log.id);
+          if (linkedTx) {
+            linkedTx.amount = newInterest;
+            linkedTx.note = `${log.billingMonth} 月份銀行利息 (本金 $${newPrincipal} × 1%)`;
+          }
+        }
+      }
+
+      if (hasAnyChange && triggerReason) {
+        const childName = db.children[childId].name;
+        addAuditLog(
+          '複利連動重算',
+          childId,
+          `因「${triggerReason}」觸發重算`,
+          `${childName}受影響期數：${changeDetails.join('；')}`
+        );
+      }
+      return hasAnyChange;
+    }
+
+    // ==================== 4. 頁面導覽與畫面渲染 ====================
+    function renderAvatarContent(child) {
+      if (child.avatarImage) {
+        return `<img src="${child.avatarImage}" alt="${child.name}" class="w-full h-full object-cover">`;
+      }
+      return child.avatar || '🐻';
+    }
+
+    function renderSelectUserPage() {
+      ['C01', 'C02'].forEach(cid => {
+        const el = document.getElementById(`select-avatar-${cid}`);
+        if (el) {
+          el.innerHTML = renderAvatarContent(db.children[cid]);
+        }
+      });
+    }
+
+    function navigateTo(viewName) {
+      currentView = viewName;
+      const views = ['select-user', 'child-dashboard', 'pocket', 'bank', 'admin'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      const backBtn = document.getElementById('btn-back-home');
+      const bottomNav = document.getElementById('bottom-nav');
+      const headerTitle = document.getElementById('header-title');
+
+      if (viewName === 'select-user' || viewName === 'admin') {
+        backBtn.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+        headerTitle.textContent = viewName === 'admin' ? '🛠️ 家長管理模式' : '🐷 家庭小小理財家';
+      } else {
+        backBtn.classList.remove('hidden');
+        bottomNav.classList.remove('hidden');
+        bottomNav.classList.add('grid');
+        const child = db.children[currentChildId];
+        headerTitle.textContent = `${child.avatar} ${child.name}的帳本`;
+        updateBottomNavActive(viewName);
+      }
+
+      if (viewName === 'select-user') renderSelectUserPage();
+      if (viewName === 'child-dashboard') renderDashboard();
+      if (viewName === 'pocket') renderPocketPage();
+      if (viewName === 'bank') renderBankPage();
+      if (viewName === 'admin') renderAdminPage();
+    }
+
+    function updateBottomNavActive(viewName) {
+      const map = {
+        'child-dashboard': 'nav-btn-dash',
+        'pocket': 'nav-btn-pocket',
+        'bank': 'nav-btn-bank'
+      };
+      Object.values(map).forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('text-amber-600', 'font-black');
+        el.classList.add('text-gray-400', 'font-bold');
+      });
+      if (map[viewName]) {
+        const activeEl = document.getElementById(map[viewName]);
+        activeEl.classList.remove('text-gray-400', 'font-bold');
+        activeEl.classList.add('text-amber-600', 'font-black');
+      }
+    }
+
+    function selectChild(childId) {
+      currentChildId = childId;
+      navigateTo('child-dashboard');
+    }
+
+    function renderDashboard() {
+      const child = db.children[currentChildId];
+      const pocketAccId = getAccountId(currentChildId, 'pocket');
+      const bankAccId = getAccountId(currentChildId, 'bank');
+
+      const pocketBal = getAccountBalance(pocketAccId);
+      const bankBal = getAccountBalance(bankAccId);
+      const totalWealth = roundMoney(pocketBal + bankBal);
+
+      const banner = document.getElementById('child-banner');
+      if (child.theme === 'sky') {
+        banner.className = 'rounded-3xl p-5 flex items-center justify-between border-2 bg-gradient-to-r from-sky-100 to-blue-100 border-sky-300 text-sky-950';
+      } else {
+        banner.className = 'rounded-3xl p-5 flex items-center justify-between border-2 bg-gradient-to-r from-pink-100 to-rose-100 border-pink-300 text-pink-950';
+      }
+
+      document.getElementById('dash-avatar').innerHTML = renderAvatarContent(child);
+      document.getElementById('dash-name').textContent = `${child.name}的小金庫`;
+      document.getElementById('dash-total-wealth').textContent = formatMoney(totalWealth);
+      document.getElementById('dash-pocket-bal').textContent = formatMoney(pocketBal);
+      document.getElementById('dash-bank-bal').textContent = formatMoney(bankBal);
+
+      const bankTxs = db.transactions.filter(t => t.accountId === bankAccId);
+      const totalDep = bankTxs.filter(t => t.amount > 0 && t.txType !== 'interest').reduce((s, t) => s + Number(t.amount), 0);
+      const totalWit = bankTxs.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(Number(t.amount)), 0);
+      const totalInt = bankTxs.filter(t => t.txType === 'interest').reduce((s, t) => s + Number(t.amount), 0);
+
+      document.getElementById('dash-stat-deposit').textContent = formatMoney(totalDep);
+      document.getElementById('dash-stat-withdraw').textContent = formatMoney(totalWit);
+      document.getElementById('dash-stat-interest').textContent = formatMoney(totalInt);
+
+      const recentTxs = db.transactions
+        .filter(t => t.accountId === pocketAccId || t.accountId === bankAccId)
+        .sort((a, b) => b.txDate.localeCompare(a.txDate) || b.id.localeCompare(a.id))
+        .slice(0, 5);
+
+      const listEl = document.getElementById('dash-recent-list');
+      if (recentTxs.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-xs text-gray-400 py-6">目前還沒有任何紀錄喔，快開始記第一筆吧！</p>`;
+      } else {
+        listEl.innerHTML = recentTxs.map(t => renderTxItemHTML(t, true)).join('');
+      }
+    }
+
+    // ==================== 5. 零用錢帳簿頁面 ====================
+    function setPocketFilter(cat) {
+      pocketCategoryFilter = cat;
+      ['ALL', '必要', '想要'].forEach(c => {
+        const btn = document.getElementById(`filter-pocket-${c}`);
+        if (c === cat) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-600';
+        }
+      });
+      renderPocketPage();
+    }
+
+    function renderPocketPage() {
+      const pocketAccId = getAccountId(currentChildId, 'pocket');
+      const bal = getAccountBalance(pocketAccId);
+      document.getElementById('pocket-balance-display').textContent = formatMoney(bal);
+
+      const monthFilter = document.getElementById('filter-pocket-month').value;
+      let txs = db.transactions.filter(t => t.accountId === pocketAccId);
+
+      if (monthFilter) {
+        txs = txs.filter(t => t.txDate.startsWith(monthFilter));
+      }
+
+      const needSum = txs.filter(t => t.amount < 0 && t.category === '必要').reduce((s, t) => s + Math.abs(Number(t.amount)), 0);
+      const wantSum = txs.filter(t => t.amount < 0 && t.category === '想要').reduce((s, t) => s + Math.abs(Number(t.amount)), 0);
+      const totalExp = needSum + wantSum;
+
+      document.getElementById('stat-need-amt').textContent = formatMoney(needSum);
+      document.getElementById('stat-want-amt').textContent = formatMoney(wantSum);
+      const needPct = totalExp === 0 ? 50 : Math.round((needSum / totalExp) * 100);
+      document.getElementById('bar-need').style.width = `${needPct}%`;
+      document.getElementById('bar-want').style.width = `${100 - needPct}%`;
+
+      if (pocketCategoryFilter !== 'ALL') {
+        txs = txs.filter(t => t.category === pocketCategoryFilter);
+      }
+
+      txs.sort((a, b) => b.txDate.localeCompare(a.txDate) || b.id.localeCompare(a.id));
+
+      const listEl = document.getElementById('pocket-tx-list');
+      if (txs.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-gray-400 text-xs">找不到符合條件的零用錢紀錄 🍃</div>`;
+      } else {
+        listEl.innerHTML = txs.map(t => renderTxItemHTML(t, false)).join('');
+      }
+    }
+
+    // ==================== 6. 爸爸銀行頁面 ====================
+    function switchBankTab(tab) {
+      bankTab = tab;
+      const btnTx = document.getElementById('tab-bank-tx');
+      const btnInt = document.getElementById('tab-bank-int');
+      const listTx = document.getElementById('bank-tx-list');
+      const listInt = document.getElementById('bank-interest-list');
+
+      if (tab === 'tx') {
+        btnTx.className = 'py-2 rounded-xl text-xs font-black bg-white text-gray-800 shadow-xs';
+        btnInt.className = 'py-2 rounded-xl text-xs font-black text-gray-600';
+        listTx.classList.remove('hidden');
+        listInt.classList.add('hidden');
+      } else {
+        btnInt.className = 'py-2 rounded-xl text-xs font-black bg-white text-gray-800 shadow-xs';
+        btnTx.className = 'py-2 rounded-xl text-xs font-black text-gray-600';
+        listInt.classList.remove('hidden');
+        listTx.classList.add('hidden');
+      }
+    }
+
+    function renderBankPage() {
+      const bankAccId = getAccountId(currentChildId, 'bank');
+      const bal = getAccountBalance(bankAccId);
+      document.getElementById('bank-balance-display').textContent = formatMoney(bal);
+
+      const bankTxs = db.transactions
+        .filter(t => t.accountId === bankAccId)
+        .sort((a, b) => b.txDate.localeCompare(a.txDate) || b.id.localeCompare(a.id));
+
+      const totalInt = bankTxs.filter(t => t.txType === 'interest').reduce((s, t) => s + Number(t.amount), 0);
+      document.getElementById('bank-total-interest').textContent = formatMoney(totalInt);
+
+      const txListEl = document.getElementById('bank-tx-list');
+      if (bankTxs.length === 0) {
+        txListEl.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-gray-400 text-xs">爸爸銀行還沒有存款紀錄喔 🏦</div>`;
+      } else {
+        txListEl.innerHTML = bankTxs.map(t => renderTxItemHTML(t, false)).join('');
+      }
+
+      const logs = db.interestLogs
+        .filter(l => l.childId === currentChildId)
+        .sort((a, b) => b.billingMonth.localeCompare(a.billingMonth));
+
+      const intListEl = document.getElementById('bank-interest-list');
+      if (logs.length === 0) {
+        intListEl.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-gray-400 text-xs">尚未進行過任何月份利息結算 ✨</div>`;
+      } else {
+        intListEl.innerHTML = logs.map(l => `
+          <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-xs flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">${l.billingMonth} 月份</span>
+                <span class="text-xs text-gray-400">結算日: ${l.settlementDate}</span>
+              </div>
+              <p class="text-xs text-gray-600">計息本金: <span class="font-bold">${formatMoney(l.principalSnapshot)}</span> × 1%</p>
+            </div>
+            <div class="text-right">
+              <p class="text-lg font-black text-emerald-600">+${formatMoney(l.interestAmount)}</p>
+              <button onclick="deleteInterestLog('${l.id}')" class="text-[11px] text-rose-400 underline mt-1">刪除結算</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderTxItemHTML(tx, compact = false) {
+      const isPositive = Number(tx.amount) >= 0;
+      const isBank = tx.accountId.endsWith('BANK');
+      const isTransfer = Boolean(tx.linkedTxId);
+      const isInterest = tx.txType === 'interest';
+
+      let badge = '';
+      if (isInterest) {
+        badge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">✨ 銀行利息</span>`;
+      } else if (isTransfer) {
+        badge = `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-bold">🔄 帳戶轉帳</span>`;
+      } else if (tx.category === '必要') {
+        badge = `<span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 text-[10px] font-bold">🛡️ 必要</span>`;
+      } else if (tx.category === '想要') {
+        badge = `<span class="px-2 py-0.5 rounded-md bg-pink-100 text-pink-800 text-[10px] font-bold">🧸 想要</span>`;
+      } else {
+        badge = `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">${isBank ? '🏦 銀行' : '👛 零用錢'}</span>`;
+      }
+
+      const actionButtons = (!compact && !isInterest) ? `
+        <div class="flex items-center gap-2 mt-2 pt-2 border-t border-gray-50 justify-end">
+          <button onclick="openEditTxModal('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-600 text-xs font-bold">✏️ 修改</button>
+          <button onclick="deleteTransaction('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">🗑️ 刪除</button>
+        </div>
+      ` : '';
+
+      return `
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-xs">
+          <div class="flex items-center justify-between">
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5">
+                ${badge}
+                <span class="text-xs text-gray-400 font-medium">${tx.txDate}</span>
+              </div>
+              <p class="text-sm font-bold text-gray-800">${tx.note || (isPositive ? '收入入帳' : '支出紀錄')}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-lg font-black ${isPositive ? 'text-emerald-600' : 'text-rose-500'}">
+                ${isPositive ? '+' : ''}${formatMoney(tx.amount)}
+              </p>
+              ${compact ? `<span class="text-[10px] text-gray-400">${isBank ? '爸爸銀行' : '零用錢'}</span>` : ''}
+            </div>
+          </div>
+          ${actionButtons}
+        </div>
+      `;
+    }
+
+    // ==================== 7. 新增 / 修改 / 刪除交易 ====================
+    function openTxModal(accType, direction) {
+      document.getElementById('tx-edit-id').value = '';
+      document.getElementById('tx-account-type').value = accType;
+      document.getElementById('tx-direction').value = direction;
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-date').value = getTodayStr();
+      document.getElementById('tx-note').value = '';
+
+      const catGroup = document.getElementById('tx-category-group');
+      const titleEl = document.getElementById('tx-modal-title');
+
+      if (accType === 'pocket' && direction === 'expense') {
+        catGroup.classList.remove('hidden');
+        titleEl.textContent = '➖ 記一筆零用錢支出';
+      } else {
+        catGroup.classList.add('hidden');
+        if (accType === 'pocket') titleEl.textContent = '➕ 記一筆零用錢收入';
+        if (accType === 'bank' && direction === 'deposit') titleEl.textContent = '💰 爸爸銀行直接存款';
+        if (accType === 'bank' && direction === 'withdraw') titleEl.textContent = '💸 爸爸銀行直接提款';
+      }
+
+      openModal('tx-modal');
+    }
+
+    function openEditTxModal(txId) {
+      const tx = db.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      const isBank = tx.accountId.endsWith('BANK');
+      const isPositive = Number(tx.amount) >= 0;
+
+      document.getElementById('tx-edit-id').value = tx.id;
+      document.getElementById('tx-account-type').value = isBank ? 'bank' : 'pocket';
+      document.getElementById('tx-direction').value = isPositive ? 'income' : 'expense';
+      document.getElementById('tx-amount').value = Math.abs(Number(tx.amount));
+      document.getElementById('tx-date').value = tx.txDate;
+      document.getElementById('tx-note').value = tx.note;
+
+      const catGroup = document.getElementById('tx-category-group');
+      if (!isBank && !isPositive && !tx.linkedTxId) {
+        catGroup.classList.remove('hidden');
+        const radios = document.getElementsByName('tx-category');
+        radios.forEach(r => { r.checked = (r.value === tx.category); });
+      } else {
+        catGroup.classList.add('hidden');
+      }
+
+      document.getElementById('tx-modal-title').textContent = tx.linkedTxId ? '✏️ 修改轉帳 (兩本帳簿將同步)' : '✏️ 修改交易紀錄';
+      openModal('tx-modal');
+    }
+
+    function saveTransaction() {
+      const editId = document.getElementById('tx-edit-id').value;
+      const accType = document.getElementById('tx-account-type').value;
+      const direction = document.getElementById('tx-direction').value;
+      const rawAmt = parseFloat(document.getElementById('tx-amount').value);
+      const txDate = document.getElementById('tx-date').value;
+      const note = document.getElementById('tx-note').value.trim();
+
+      if (!rawAmt || rawAmt <= 0) {
+        showToast('請輸入大於 0 的正確金額！', 'error');
+        return;
+      }
+      if (!txDate) {
+        showToast('請選擇日期！', 'error');
+        return;
+      }
+
+      const isPositive = (direction === 'income' || direction === 'deposit');
+      const signedAmount = isPositive ? roundMoney(rawAmt) : -roundMoney(rawAmt);
+      const accountId = getAccountId(currentChildId, accType);
+
+      let category = '';
+      if (accType === 'pocket' && direction === 'expense') {
+        const checkedRadio = document.querySelector('input[name="tx-category"]:checked');
+        category = checkedRadio ? checkedRadio.value : '必要';
+      }
+
+      if (editId) {
+        const tx = db.transactions.find(t => t.id === editId);
+        if (!tx) return;
+
+        const currentBal = getAccountBalance(tx.accountId);
+        const diff = signedAmount - Number(tx.amount);
+        if (currentBal + diff < 0) {
+          showToast('修改後帳戶餘額會變成負數，無法儲存！', 'error');
+          return;
+        }
+
+        let pairedTx = null;
+        if (tx.linkedTxId) {
+          pairedTx = db.transactions.find(t => t.id === tx.linkedTxId);
+          if (pairedTx) {
+            const pairedNewAmt = -signedAmount;
+            const pairedDiff = pairedNewAmt - Number(pairedTx.amount);
+            if (getAccountBalance(pairedTx.accountId) + pairedDiff < 0) {
+              showToast('連動帳戶修改後餘額不足，無法儲存！', 'error');
+              return;
+            }
+          }
+        }
+
+        const beforeSnapshot = `${tx.txDate} ${tx.note} (${formatMoney(tx.amount)})`;
+
+        tx.amount = signedAmount;
+        tx.txDate = txDate;
+        tx.note = note || tx.note;
+        if (category) tx.category = category;
+
+        if (pairedTx) {
+          pairedTx.amount = -signedAmount;
+          pairedTx.txDate = txDate;
+          if (note) pairedTx.note = note;
+        }
+
+        const afterSnapshot = `${tx.txDate} ${tx.note} (${formatMoney(tx.amount)})`;
+        addAuditLog('修改交易', tx.id, beforeSnapshot, afterSnapshot);
+
+        if (tx.accountId.endsWith('BANK') || (pairedTx && pairedTx.accountId.endsWith('BANK'))) {
+          recalculateAllInterestForChild(currentChildId, `修改歷史交易 (${tx.txDate})`);
+        }
+
+        saveDB();
+        closeModal('tx-modal');
+        showToast('修改成功！相關餘額與利息已同步更新 ✨');
+        navigateTo(currentView);
+        return;
+      }
+
+      if (!isPositive) {
+        const currentBal = getAccountBalance(accountId);
+        if (currentBal < rawAmt) {
+          showToast(`餘額不足！目前只有 ${formatMoney(currentBal)}`, 'error');
+          return;
+        }
+      }
+
+      const newTx = {
+        id: generateId('TX'),
+        accountId,
+        txDate,
+        txType: direction,
+        amount: signedAmount,
+        category,
+        note: note || (isPositive ? '收入' : '支出'),
+        linkedTxId: null,
+        linkedInterestId: null
+      };
+
+      db.transactions.push(newTx);
+
+      if (accType === 'bank') {
+        recalculateAllInterestForChild(currentChildId, `新增銀行交易 (${txDate})`);
+      }
+
+      saveDB();
+      closeModal('tx-modal');
+      showToast('記帳成功！🎉');
+      navigateTo(currentView);
+    }
+
+    async function deleteTransaction(txId) {
+      const tx = db.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      const pairedTx = tx.linkedTxId ? db.transactions.find(t => t.id === tx.linkedTxId) : null;
+
+      if (Number(tx.amount) > 0 && getAccountBalance(tx.accountId) - Number(tx.amount) < 0) {
+        showToast('無法刪除此筆收入/存款，否則帳戶餘額會變成負數！', 'error');
+        return;
+      }
+      if (pairedTx && Number(pairedTx.amount) > 0 && getAccountBalance(pairedTx.accountId) - Number(pairedTx.amount) < 0) {
+        showToast('無法刪除此筆轉帳，否則對方帳戶餘額會變成負數！', 'error');
+        return;
+      }
+
+      const warnMsg = pairedTx
+        ? `這是一筆「帳戶轉帳」紀錄，刪除後零用錢與爸爸銀行的兩筆紀錄會【同時刪除】並重算利息，確定嗎？`
+        : `確定要刪除「${tx.txDate} ${tx.note} (${formatMoney(tx.amount)})」嗎？`;
+
+      const ok = await customConfirm('刪除交易確認', warnMsg, '🗑️');
+      if (!ok) return;
+
+      const beforeStr = `${tx.txDate} ${tx.note} (${formatMoney(tx.amount)})${pairedTx ? ' [含成對轉帳]' : ''}`;
+      const involvesBank = tx.accountId.endsWith('BANK') || (pairedTx && pairedTx.accountId.endsWith('BANK'));
+
+      db.transactions = db.transactions.filter(t => t.id !== tx.id && (!pairedTx || t.id !== pairedTx.id));
+
+      addAuditLog('刪除交易', tx.id, beforeStr, '已永久刪除');
+
+      if (involvesBank) {
+        recalculateAllInterestForChild(currentChildId, `刪除歷史銀行交易 (${tx.txDate})`);
+      }
+
+      saveDB();
+      showToast('已刪除紀錄並完成重算！');
+      navigateTo(currentView);
+    }
+
+    // ==================== 8. 雙帳簿轉帳機制 ====================
+    function openTransferModal() {
+      document.getElementById('transfer-amount').value = '';
+      document.getElementById('transfer-date').value = getTodayStr();
+      document.getElementById('transfer-note').value = '';
+      updateTransferHint();
+      openModal('transfer-modal');
+    }
+
+    function updateTransferHint() {
+      const dir = document.querySelector('input[name="transfer-dir"]:checked').value;
+      const sourceAccId = dir === 'POCKET_TO_BANK'
+        ? getAccountId(currentChildId, 'pocket')
+        : getAccountId(currentChildId, 'bank');
+      document.getElementById('transfer-available-bal').textContent = formatMoney(getAccountBalance(sourceAccId));
+    }
+
+    function executeTransfer() {
+      const dir = document.querySelector('input[name="transfer-dir"]:checked').value;
+      const amt = parseFloat(document.getElementById('transfer-amount').value);
+      const date = document.getElementById('transfer-date').value;
+      const note = document.getElementById('transfer-note').value.trim();
+
+      if (!amt || amt <= 0) {
+        showToast('請輸入大於 0 的轉帳金額！', 'error');
+        return;
+      }
+
+      const pocketAccId = getAccountId(currentChildId, 'pocket');
+      const bankAccId = getAccountId(currentChildId, 'bank');
+      const sourceAccId = dir === 'POCKET_TO_BANK' ? pocketAccId : bankAccId;
+      const targetAccId = dir === 'POCKET_TO_BANK' ? bankAccId : pocketAccId;
+
+      const sourceBal = getAccountBalance(sourceAccId);
+      if (sourceBal < amt) {
+        showToast(`來源帳戶餘額不足！(目前僅 ${formatMoney(sourceBal)})`, 'error');
+        return;
+      }
+
+      const txOutId = generateId('TX');
+      const txInId = generateId('TX');
+      const roundedAmt = roundMoney(amt);
+
+      const defaultNoteOut = dir === 'POCKET_TO_BANK' ? '存入爸爸銀行' : '提領至零用錢';
+      const defaultNoteIn  = dir === 'POCKET_TO_BANK' ? '從零用錢存入' : '從爸爸銀行提領';
+
+      db.transactions.push({
+        id: txOutId,
+        accountId: sourceAccId,
+        txDate: date,
+        txType: 'transfer_out',
+        amount: -roundedAmt,
+        category: '儲蓄轉帳',
+        note: note || defaultNoteOut,
+        linkedTxId: txInId,
+        linkedInterestId: null
+      });
+
+      db.transactions.push({
+        id: txInId,
+        accountId: targetAccId,
+        txDate: date,
+        txType: 'transfer_in',
+        amount: roundedAmt,
+        category: '儲蓄轉帳',
+        note: note || defaultNoteIn,
+        linkedTxId: txOutId,
+        linkedInterestId: null
+      });
+
+      recalculateAllInterestForChild(currentChildId, `帳戶轉帳 (${date})`);
+
+      saveDB();
+      closeModal('transfer-modal');
+      showToast(`成功轉帳 ${formatMoney(roundedAmt)}，雙帳簿已同步！🔄`);
+      navigateTo(currentView);
+    }
+
+    // ==================== 9. 爸爸銀行每月計息結算 ====================
+    function openInterestModal() {
+      document.getElementById('int-billing-month').value = getCurrentMonthStr();
+      document.getElementById('int-settlement-date').value = getTodayStr();
+      previewInterestCalc();
+      openModal('interest-modal');
+    }
+
+    function previewInterestCalc() {
+      const billingMonth = document.getElementById('int-billing-month').value;
+      const settlementDate = document.getElementById('int-settlement-date').value;
+      if (!billingMonth || !settlementDate) return;
+
+      const principal = calculateBankPrincipalAtDate(currentChildId, settlementDate, billingMonth);
+      const interest = roundMoney(principal * 0.01);
+
+      document.getElementById('int-preview-principal').textContent = formatMoney(principal);
+      document.getElementById('int-preview-amount').textContent = formatMoney(interest);
+    }
+
+    function executeInterestSettlement() {
+      const billingMonth = document.getElementById('int-billing-month').value;
+      const settlementDate = document.getElementById('int-settlement-date').value;
+
+      if (!billingMonth || !settlementDate) {
+        showToast('請完整選擇結算月份與日期！', 'error');
+        return;
+      }
+
+      const exists = db.interestLogs.some(l => l.childId === currentChildId && l.billingMonth === billingMonth);
+      if (exists) {
+        showToast(`${billingMonth} 月份已經結算過利息了，不可重複計息！`, 'error');
+        return;
+      }
+
+      const principal = calculateBankPrincipalAtDate(currentChildId, settlementDate, billingMonth);
+      const interest = roundMoney(principal * 0.01);
+
+      const intLogId = `${currentChildId}_${billingMonth}`;
+      const txId = generateId('TX');
+      const bankAccId = getAccountId(currentChildId, 'bank');
+
+      db.interestLogs.push({
+        id: intLogId,
+        childId: currentChildId,
+        billingMonth,
+        settlementDate,
+        rate: 0.01,
+        principalSnapshot: principal,
+        interestAmount: interest
+      });
+
+      db.transactions.push({
+        id: txId,
+        accountId: bankAccId,
+        txDate: settlementDate,
+        txType: 'interest',
+        amount: interest,
+        category: '銀行利息',
+        note: `${billingMonth} 月份銀行利息 (本金 ${formatMoney(principal)} × 1%)`,
+        linkedTxId: null,
+        linkedInterestId: intLogId
+      });
+
+      recalculateAllInterestForChild(currentChildId, `結算/補登 ${billingMonth} 月份利息`);
+
+      addAuditLog(
+        '利息結算',
+        intLogId,
+        `本金 ${formatMoney(principal)}`,
+        `發放 ${billingMonth} 利息 ${formatMoney(interest)}`
+      );
+
+      saveDB();
+      closeModal('interest-modal');
+      showToast(`🎉 ${billingMonth} 利息 ${formatMoney(interest)} 已存入銀行！`);
+      renderBankPage();
+    }
+
+    async function deleteInterestLog(logId) {
+      const log = db.interestLogs.find(l => l.id === logId);
+      if (!log) return;
+
+      const ok = await customConfirm(
+        '刪除利息結算紀錄',
+        `確定要刪除 ${log.billingMonth} 月份的利息紀錄嗎？刪除後系統會自動重算後續月份的複利。`,
+        '⚠️'
+      );
+      if (!ok) return;
+
+      db.interestLogs = db.interestLogs.filter(l => l.id !== logId);
+      db.transactions = db.transactions.filter(t => t.linkedInterestId !== logId);
+
+      recalculateAllInterestForChild(currentChildId, `刪除 ${log.billingMonth} 月份利息`);
+      addAuditLog('刪除利息', logId, `${log.billingMonth} 利息 ${formatMoney(log.interestAmount)}`, '已刪除並重算後續期數');
+
+      saveDB();
+      showToast('已刪除該期利息並完成重算');
+      renderBankPage();
+    }
+
+    // ==================== 10. 爸爸管理後台與備份還原 ====================
+    function openPinModal() {
+      document.getElementById('pin-input').value = '';
+      openModal('pin-modal');
+      setTimeout(() => document.getElementById('pin-input').focus(), 150);
+    }
+
+    function verifyPin() {
+      const input = document.getElementById('pin-input').value;
+      if (input === db.parentPin) {
+        closeModal('pin-modal');
+        navigateTo('admin');
+      } else {
+        showToast('PIN 碼錯誤，請再試一次！', 'error');
+        document.getElementById('pin-input').value = '';
+      }
+    }
+
+    function renderAdminPage() {
+      const summaryEl = document.getElementById('admin-children-summary');
+      summaryEl.innerHTML = ['C01', 'C02'].map(cid => {
+        const c = db.children[cid];
+        const pBal = getAccountBalance(getAccountId(cid, 'pocket'));
+        const bBal = getAccountBalance(getAccountId(cid, 'bank'));
+        const intSum = db.interestLogs.filter(l => l.childId === cid).reduce((s, l) => s + Number(l.interestAmount), 0);
+
+        return `
+          <div class="bg-slate-700/70 rounded-2xl p-3.5 space-y-2 border border-slate-600">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-lg overflow-hidden shrink-0">${renderAvatarContent(c)}</div>
+                <span class="font-black text-base">${c.name}</span>
+              </div>
+              <button onclick="openAvatarModal('${cid}')" class="px-2 py-1 rounded-lg bg-slate-600 text-[10px] font-bold text-amber-200">換頭像</button>
+            </div>
+            <div class="text-xs space-y-1 text-slate-300">
+              <div class="flex justify-between"><span>零用錢:</span><span class="font-bold text-amber-300">${formatMoney(pBal)}</span></div>
+              <div class="flex justify-between"><span>爸爸銀行:</span><span class="font-bold text-emerald-300">${formatMoney(bBal)}</span></div>
+              <div class="flex justify-between"><span>累計利息:</span><span class="font-bold text-sky-300">${formatMoney(intSum)}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      loadAccountInitForm();
+      document.getElementById('display-current-pin').textContent = db.parentPin;
+
+      const auditEl = document.getElementById('admin-audit-list');
+      if (db.auditLogs.length === 0) {
+        auditEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">目前尚無修改或刪除紀錄</p>`;
+      } else {
+        auditEl.innerHTML = db.auditLogs.map(log => `
+          <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 text-xs space-y-1">
+            <div class="flex justify-between font-bold text-gray-700">
+              <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800">${log.actionType}</span>
+              <span class="text-gray-400">${log.timestamp}</span>
+            </div>
+            <p class="text-gray-500">原內容：${log.beforeText}</p>
+            <p class="text-gray-800 font-bold">變更後：${log.afterText}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function loadAccountInitForm() {
+      const accId = document.getElementById('admin-init-account').value;
+      const acc = db.accounts[accId];
+      document.getElementById('admin-init-amount').value = acc.initialBalance;
+      document.getElementById('admin-init-date').value = acc.initialDate;
+    }
+
+    function saveInitialBalance() {
+      const accId = document.getElementById('admin-init-account').value;
+      const amt = parseFloat(document.getElementById('admin-init-amount').value) || 0;
+      const date = document.getElementById('admin-init-date').value || '2026-01-01';
+
+      const acc = db.accounts[accId];
+      const oldVal = `${formatMoney(acc.initialBalance)} (${acc.initialDate})`;
+      acc.initialBalance = roundMoney(amt);
+      acc.initialDate = date;
+
+      addAuditLog('設定初始餘額', accId, oldVal, `${formatMoney(acc.initialBalance)} (${date})`);
+
+      if (acc.type === 'bank') {
+        recalculateAllInterestForChild(acc.childId, '調整銀行初始餘額');
+      }
+
+      saveDB();
+      showToast('初始餘額設定已儲存！');
+      renderAdminPage();
+    }
+
+    async function changeParentPin() {
+      const newPin = prompt('請輸入新的 4 位數家長 PIN 碼：');
+      if (newPin && /^\d{4}$/.test(newPin)) {
+        db.parentPin = newPin;
+        saveDB();
+        renderAdminPage();
+        showToast('家長 PIN 碼已更新！');
+      } else if (newPin !== null) {
+        showToast('請輸入剛好 4 位數字！', 'error');
+      }
+    }
+
+    function exportCSV() {
+      const headers = ['交易編號', '孩子', '帳戶', '日期', '類型', '金額', '分類', '備註', '關聯轉帳編號'];
+      const rows = db.transactions.map(t => {
+        const acc = db.accounts[t.accountId];
+        const childName = db.children[acc.childId].name;
+        const accName = acc.type === 'pocket' ? '零用錢' : '爸爸銀行';
+        return [
+          t.id,
+          childName,
+          accName,
+          t.txDate,
+          t.txType,
+          t.amount,
+          t.category || '',
+          `"${(t.note || '').replace(/"/g, '""')}"`,
+          t.linkedTxId || ''
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      downloadFile(csvContent, `家庭小小理財家_明細_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV 試算表匯出成功！📊');
+    }
+
+    function exportJSON() {
+      const jsonStr = JSON.stringify(db, null, 2);
+      downloadFile(jsonStr, `家庭小小理財家_完整備份_${getTodayStr()}.json`, 'application/json');
+      showToast('JSON 完整備份檔已下載！📦');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.children || !parsed.accounts || !Array.isArray(parsed.transactions)) {
+            throw new Error('檔案格式不符');
+          }
+          const ok = await customConfirm(
+            '確認還原備份資料',
+            '還原將會覆蓋目前手機上的所有帳目資料，確定要執行還原嗎？',
+            '📥'
+          );
+          if (ok) {
+            db = parsed;
+            saveDB();
+            showToast('資料已成功還原！🎉');
+            renderAdminPage();
+          }
+        } catch (err) {
+          showToast('備份檔格式錯誤，無法還原！', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    window.onload = () => {
+      navigateTo('select-user');
+    };
+
+    // ==================== 11. 更換頭像功能 (支援手機照片自動壓縮與貼圖) ====================
+    function openAvatarModal(childId) {
+      if (!childId) return;
+      document.getElementById('avatar-target-child').value = childId;
+      const child = db.children[childId];
+      document.getElementById('avatar-modal-title').textContent = `🎨 更換「${child.name}」的頭像`;
+      openModal('avatar-modal');
+    }
+
+    function selectEmojiAvatar(emoji) {
+      const childId = document.getElementById('avatar-target-child').value;
+      if (!childId) return;
+      db.children[childId].avatar = emoji;
+      db.children[childId].avatarImage = null;
+      saveDB();
+      closeModal('avatar-modal');
+      showToast('頭像已更換成功！✨');
+      navigateTo(currentView);
+    }
+
+    function handleAvatarPhotoUpload(event) {
+      const file = event.target.files[0];
+      const childId = document.getElementById('avatar-target-child').value;
+      if (!file || !childId) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 200;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+          db.children[childId].avatarImage = compressedDataUrl;
+          saveDB();
+          closeModal('avatar-modal');
+          showToast('照片頭像設定完成！📸');
+          navigateTo(currentView);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+  </script>
+</body>
+</html>
